@@ -3,12 +3,9 @@ If you are self-hosting your own translations and/or hack patches, you can embed
 Take a look at [`index_template.html`](https://github.com/marcrobledo/RomPatcher.js/blob/master/index_template.html) for a template. Basically you need to:
 
 1. [Download the latest version](https://github.com/marcrobledo/RomPatcher.js/releases) and copy the entire `rom-patcher-js/` folder to your site
-2. Include **all** file imports from the `<header>` into yours:
+2. Include the CSS and JS file imports from the `<header>` into yours:
 	```html
 	<link type="text/css" rel="stylesheet" href="./rom-patcher-js/style.css" media="all" />
-	<script type="text/javascript" src="./rom-patcher-js/modules/BinFile.js"></script>
-	...
-	<script type="text/javascript" src="./rom-patcher-js/RomPatcher.js"></script>
 	<script type="text/javascript" src="./rom-patcher-js/RomPatcher.webapp.js"></script>
 	```
 3. Copy the needed HTML structure from `index_template.html`:
@@ -29,7 +26,7 @@ Take a look at [`index_template.html`](https://github.com/marcrobledo/RomPatcher
 		});
 	</script>
 	```
-
+5. Customize `style.css` at your own
 
 &nbsp;
 # Providing additional patch information
@@ -85,6 +82,10 @@ const myPatcherSettings={
 	onvalidaterom: function (romFile, isRomValid) {
 		/* this event is triggered after ROM is validated */
 		/* can be used to show a custom error message if provided ROM is not valid */
+	},
+	onloadpatch: function (patchFile, embededPatchInformation) {
+		/* this event is triggered when user selects a patch from the dropdown */
+		/* can be used to toggle HTML elements in your site depending on the selected patch */
 	},
 	onpatch: function (romFile) {
 		/* this event is triggered a ROM is patched */
@@ -203,6 +204,40 @@ SNES ROM files are usually stored in `.sfc` (headerless) or `.smc` (headered) fo
 			file: 'Tekkaman Blade v1.0.rup',
 			name: 'English translation by D and Near',
 			outputName: 'Uchuu no Kishi Tekkaman Blade (English v1.0)',
+		}
+	);
+```
+
+&nbsp;
+## Example: Detect selected patch
+By detecting which patch the user selected, you can do cool things in your site like showing different screenshots.
+```js
+	RomPatcher.initialize(
+		{
+			onloadpatch: function (patchFile, embededPatchInformation) {
+				if (patchFile.getName() === 'legend_of_mana_sword_amanda') {
+					document.getElementById('screenshots_amanda').style.display = 'block';
+					document.getElementById('screenshots_duke').style.display = 'none';
+				}else if(patchFile.getName() === 'legend_of_mana_sword_duke'){
+					document.getElementById('screenshots_amanda').style.display = 'none';
+					document.getElementById('screenshots_duke').style.display = 'block';
+				}
+			}
+		}, {
+			file: 'legend_of_mana_sword.zip',
+			name: 'Legend of the Mana sword',
+			patches: [
+				{
+					file: 'legend_of_mana_sword_amanda.ips',
+					description: 'With this patch, you will play as Amanda',
+					outputName: 'Legend of Mana sword (Amanda version)'
+				},
+				{
+					file: 'legend_of_mana_sword_duke.ips',
+					description: 'With this patch, you will play as Duke',
+					outputName: 'Legend of Mana sword (Duke version)'
+				}
+			]
 		}
 	);
 ```
